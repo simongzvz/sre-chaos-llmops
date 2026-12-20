@@ -1,0 +1,10 @@
+.env
+*.env
+kubeconfig.yaml
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
+terraform/.terraform/
+*.tfstate
+*.tfstate.backup
