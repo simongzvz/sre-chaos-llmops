@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chaos-llmops-api
+  namespace: chaos-lab
+  labels:
+    app: chaos-llmops-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: chaos-llmops-api
+  template:
+    metadata:
+      labels:
+        app: chaos-llmops-api
+    spec:
+      containers:
+        - name: api
+          # Passe <github-username> bei Bedarf an deinen Account an (z. B. simongzvz)
+          image: ghcr.io/simongzvz/sre-chaos-llmops:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: LLM_PROVIDER
+              value: "mock"
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 20

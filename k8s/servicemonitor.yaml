@@ -1,0 +1,15 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: chaos-llmops-api
+  namespace: chaos-lab
+  labels:
+    release: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: chaos-llmops-api
+  endpoints:
+    - port: http
+      path: /metrics
+      interval: 15s

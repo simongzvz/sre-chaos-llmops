@@ -1,0 +1,27 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: chaos-llmops-api-rules
+  namespace: chaos-lab
+  labels:
+    release: monitoring
+spec:
+  groups:
+    - name: chaos-llmops.rules
+      rules:
+        - alert: ChaosApiHighErrorRate
+          expr: rate(chaos_http_errors_total[2m]) > 0.1
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Erhöhte 5xx-Fehlerrate bei chaos-llmops-api"
+            description: "Pod {{ $labels.pod }} liefert vermehrt 500er (ggf. Fault-Injection aktiv)."
+        - alert: ChaosApiDown
+          expr: up{job="chaos-llmops-api"} == 0
+          for: 1m
+          labels:
+            severity: critical
+          annotations:
+            summary: "chaos-llmops-api nicht erreichbar"
+            description: "Scrape-Target {{ $labels.instance }} ist seit über 1 Minute down."
